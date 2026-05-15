@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>灵魂碎片 | Soul Fragments</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;500;600&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #0D0D14;
+            --secondary-bg: #1A1A2E;
+            --tertiary-bg: #16213E;
+            --parchment: #E8DCC4;
+            --gold-accent: #C9A227;
+            --gold-light: #E8D48B;
+            --mystic-purple: #4A3B6B;
+            --mystic-blue: #2B4A6F;
+            --blood-red: #8B2942;
+            --sage-green: #5B7B6A;
+            --ink-black: #1C1C1C;
+            --glow-cyan: #4ECDC4;
+            --glow-gold: #FFD700;
+            --text-light: #F0E6D3;
+            --text-muted: #9A8B7A;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Crimson Text', serif; background: var(--primary-bg); color: var(--text-light); min-height: 100vh; overflow-x: hidden; }
+        #background-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .app-container { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+        .header { background: linear-gradient(180deg, rgba(26,26,46,0.98) 0%, rgba(13,13,20,0.95) 100%); border-bottom: 2px solid var(--gold-accent); position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 30px rgba(201, 162, 39, 0.15); }
+        .header::before { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--gold-accent), transparent); animation: shimmer 3s infinite; }
+        @keyframes shimmer { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+        .nav-container { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; }
+        .logo { display: flex; align-items: center; gap: 1rem; padding: 1rem 0; }
+        .logo-symbol { width: 48px; height: 48px; }
+        .logo-symbol svg { width: 100%; height: 100%; filter: drop-shadow(0 0 8px var(--glow-gold)); }
+        .logo-text { font-family: 'Cinzel Decorative', serif; font-size: 1.5rem; color: var(--gold-light); text-shadow: 0 0 20px rgba(201, 162, 39, 0.5); letter-spacing: 3px; }
+        .nav-tabs { display: flex; gap: 0.5rem; }
+        .nav-tab { font-family: 'Cinzel', serif; font-size: 0.95rem; padding: 1rem 1.5rem; background: transparent; border: none; color: var(--text-muted); cursor: pointer; position: relative; transition: all 0.3s ease; display: flex; align-items: center; gap: 0.5rem; }
+        .nav-tab::before { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 0; height: 2px; background: var(--gold-accent); transition: width 0.3s ease; }
+        .nav-tab:hover { color: var(--gold-light); }
+        .nav-tab:hover::before { width: 80%; }
+        .nav-tab.active { color: var(--gold-accent); }
+        .nav-tab.active::before { width: 100%; }
+        .nav-tab .icon { font-size: 1.2rem; }
+.settings-btn { padding: 1rem; margin-left: 1rem; }
+        .main-content { flex: 1; max-width: 1400px; margin: 0 auto; padding: 2rem; width: 100%; display: flex; gap: 2rem; }
+        .sidebar { width: 280px; flex-shrink: 0; display: flex; flex-direction: column; gap: 1.5rem; }
+        .sidebar-section { background: linear-gradient(135deg, rgba(26,26,46,0.9) 0%, rgba(22,33,62,0.8) 100%); border: 1px solid rgba(201, 162, 39, 0.3); border-radius: 8px; padding: 1.5rem; position: relative; overflow: hidden; }
+        .sidebar-section::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--gold-accent), transparent); }
+        .sidebar-title { font-family: 'Cinzel', serif; font-size: 1rem; color: var(--gold-accent); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; letter-spacing: 1px; }
+        .sidebar-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold-accent), transparent); }
+        .category-list { display: flex; flex-direction: column; gap: 0.5rem; }
+        .category-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; background: rgba(201, 162, 39, 0.05); border: 1px solid transparent; border-radius: 6px; cursor: pointer; transition: all 0.3s ease; font-size: 0.95rem; }
+        .category-item:hover { background: rgba(201, 162, 39, 0.1); border-color: rgba(201, 162, 39, 0.3); }
+        .category-item.active { background: rgba(201, 162, 39, 0.15); border-color: var(--gold-accent); }
+        .category-icon { font-size: 1.1rem; opacity: 0.8; }
+        .category-count { margin-left: auto; font-size: 0.85rem; color: var(--text-muted); background: rgba(0,0,0,0.3); padding: 0.2rem 0.5rem; border-radius: 10px; }
+        .neural-preview { height: 200px; background: rgba(0,0,0,0.3); border-radius: 6px; overflow: hidden; }
+        #neural-canvas { width: 100%; height: 100%; }
+        .content-area { flex: 1; display: flex; flex-direction: column; gap: 1.5rem; }
+        .view { display: none; }
+        .view.active { display: block; }
+        .panel { background: linear-gradient(135deg, rgba(26,26,46,0.95) 0%, rgba(22,33,62,0.9) 100%); border: 1px solid rgba(201, 162, 39, 0.25); border-radius: 12px; overflow: hidden; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .panel-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(201, 162, 39, 0.2); display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.2); }
+        .panel-title { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--gold-light); display: flex; align-items: center; gap: 0.75rem; }
+        .panel-actions { display: flex; gap: 0.75rem; }
+        .btn { font-family: 'Cinzel', serif; font-size: 0.85rem; padding: 0.6rem 1.2rem; border: 1px solid var(--gold-accent); background: transparent; color: var(--gold-accent); border-radius: 6px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 0.5rem; }
+        .btn:hover { background: var(--gold-accent); color: var(--ink-black); box-shadow: 0 0 20px rgba(201, 162, 39, 0.3); }
+        .btn-primary { background: var(--gold-accent); color: var(--ink-black); }
+        .btn-primary:hover { background: var(--gold-light); }
+        .panel-body { padding: 1.5rem; }
+        .input-section { display: grid; grid-template-columns: 1fr 300px; gap: 1.5rem; }
+        .main-input { display: flex; flex-direction: column; gap: 1rem; }
+        .input-field { position: relative; }
+        .input-field textarea { width: 100%; min-height: 150px; padding: 1.25rem; background: rgba(0,0,0,0.4); border: 1px solid rgba(201, 162, 39, 0.3); border-radius: 8px; color: var(--text-light); font-family: 'Crimson Text', serif; font-size: 1.05rem; line-height: 1.7; resize: vertical; transition: all 0.3s ease; }
+        .input-field textarea:focus { outline: none; border-color: var(--gold-accent); box-shadow: 0 0 20px rgba(201, 162, 39, 0.15); }
+        .input-field textarea::placeholder { color: var(--text-muted); font-style: italic; }
+        .input-tools { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+        .tool-btn { width: 44px; height: 44px; border: 1px solid rgba(201, 162, 39, 0.4); background: rgba(26,26,46,0.8); border-radius: 8px; color: var(--gold-accent); cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .tool-btn:hover { background: rgba(201, 162, 39, 0.2); border-color: var(--gold-accent); transform: translateY(-2px); }
+        .tool-btn.recording { background: var(--blood-red); border-color: var(--blood-red); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(139, 41, 66, 0.5); } 50% { box-shadow: 0 0 0 10px rgba(139, 41, 66, 0); } }
+        .side-input-panel { display: flex; flex-direction: column; gap: 1rem; }
+        .media-upload { border: 2px dashed rgba(201, 162, 39, 0.4); border-radius: 8px; padding: 2rem; text-align: center; cursor: pointer; transition: all 0.3s ease; background: rgba(0,0,0,0.2); }
+        .media-upload:hover { border-color: var(--gold-accent); background: rgba(201, 162, 39, 0.05); }
+        .media-upload-icon { font-size: 2rem; color: var(--gold-accent); margin-bottom: 0.5rem; }
+        .media-upload-text { font-size: 0.9rem; color: var(--text-muted); }
+        .uploaded-files { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+        .uploaded-file { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; border: 1px solid rgba(201, 162, 39, 0.3); }
+        .tag-selector { display: flex; flex-direction: column; gap: 0.75rem; }
+        .tag-group { display: flex; flex-direction: column; gap: 0.4rem; }
+        .tag-group-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        .tag-options { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .tag-option { padding: 0.4rem 0.8rem; background: rgba(0,0,0,0.3); border: 1px solid rgba(201, 162, 39, 0.2); border-radius: 20px; font-size: 0.85rem; cursor: pointer; transition: all 0.3s ease; color: var(--text-muted); }
+        .tag-option:hover { border-color: var(--gold-accent); color: var(--text-light); }
+        .tag-option.selected { background: rgba(201, 162, 39, 0.2); border-color: var(--gold-accent); color: var(--gold-light); }
+        .fragments-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
+        .fragment-card { background: linear-gradient(135deg, rgba(232,220,196,0.08) 0%, rgba(26,26,46,0.9) 100%); border: 1px solid rgba(201, 162, 39, 0.25); border-radius: 10px; padding: 1.25rem; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .fragment-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--gold-accent); opacity: 0; transition: opacity 0.3s ease; }
+        .fragment-card:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(201, 162, 39, 0.15); border-color: rgba(201, 162, 39, 0.5); }
+        .fragment-card:hover::before { opacity: 1; }
+        .fragment-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.75rem; }
+        .fragment-type { font-family: 'Cinzel', serif; font-size: 0.75rem; color: var(--gold-accent); text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 0.4rem; }
+        .fragment-time { font-size: 0.8rem; color: var(--text-muted); }
+        .fragment-title { font-family: 'Crimson Text', serif; font-size: 1.1rem; color: var(--text-light); margin-bottom: 0.5rem; line-height: 1.4; }
+        .fragment-content { font-size: 0.95rem; color: var(--text-muted); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .fragment-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid rgba(201, 162, 39, 0.1); }
+        .fragment-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+        .fragment-tag { font-size: 0.75rem; padding: 0.2rem 0.5rem; background: rgba(201, 162, 39, 0.1); border-radius: 10px; color: var(--gold-accent); }
+        .fragment-connections { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.3rem; }
+        .dream-recorder { background: linear-gradient(135deg, rgba(43,74,111,0.3) 0%, rgba(74,59,107,0.3) 100%); border: 1px solid rgba(78, 205, 196, 0.3); border-radius: 12px; padding: 1.5rem; }
+        .dream-section { margin-bottom: 1.5rem; }
+        .dream-section:last-child { margin-bottom: 0; }
+        .dream-label { font-family: 'Cinzel', serif; font-size: 0.9rem; color: var(--glow-cyan); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+        .dream-textarea { width: 100%; min-height: 100px; padding: 1rem; background: rgba(0,0,0,0.4); border: 1px solid rgba(78, 205, 196, 0.3); border-radius: 8px; color: var(--text-light); font-family: 'Crimson Text', serif; font-size: 1rem; line-height: 1.7; resize: vertical; }
+        .dream-textarea:focus { outline: none; border-color: var(--glow-cyan); }
+        .game-container { display: flex; flex-direction: column; align-items: center; padding: 2rem; }
+        .game-instructions { text-align: center; margin-bottom: 2rem; }
+        .game-instructions h3 { font-family: 'Cinzel', serif; color: var(--gold-light); margin-bottom: 0.5rem; }
+        .game-instructions p { color: var(--text-muted); font-style: italic; }
+        .game-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; max-width: 500px; margin: 0 auto; }
+        .game-slot { aspect-ratio: 1; background: rgba(0,0,0,0.4); border: 2px dashed rgba(201, 162, 39, 0.4); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-family: 'Cinzel', serif; color: var(--text-muted); transition: all 0.3s ease; min-height: 120px; }
+        .game-slot.drag-over { border-color: var(--gold-accent); background: rgba(201, 162, 39, 0.1); }
+        .game-slot.filled { border-style: solid; background: linear-gradient(135deg, rgba(232,220,196,0.1) 0%, rgba(26,26,46,0.9) 100%); cursor: grab; }
+        .game-slot.correct { border-color: var(--sage-green); box-shadow: 0 0 20px rgba(91, 123, 106, 0.3); }
+        .game-slot.incorrect { border-color: var(--blood-red); animation: shake 0.5s ease; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        .draggable-fragment { padding: 1rem; text-align: center; cursor: grab; user-select: none; background: rgba(26,26,46,0.9); border: 1px solid rgba(201, 162, 39, 0.3); border-radius: 8px; max-width: 150px; }
+        .draggable-fragment:active { cursor: grabbing; }
+        .fragment-pool { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin-top: 2rem; padding: 1.5rem; background: rgba(0,0,0,0.3); border-radius: 12px; min-height: 100px; }
+        .reminder-toast { position: fixed; bottom: 2rem; right: 2rem; max-width: 350px; background: linear-gradient(135deg, rgba(26,26,46,0.98) 0%, rgba(22,33,62,0.95) 100%); border: 1px solid var(--gold-accent); border-radius: 12px; padding: 1.25rem; box-shadow: 0 10px 40px rgba(0,0,0,0.5); z-index: 1000; animation: slideIn 0.5s ease; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .reminder-toast.hide { animation: slideOut 0.5s ease forwards; }
+        @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+        .reminder-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+        .reminder-icon { font-size: 1.5rem; }
+        .reminder-title { font-family: 'Cinzel', serif; color: var(--gold-accent); font-size: 1rem; }
+        .reminder-content { color: var(--text-light); font-size: 0.95rem; line-height: 1.5; }
+        .reminder-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem; }
+        .reminder-close:hover { color: var(--text-light); }
+        .analysis-report { background: linear-gradient(135deg, rgba(74,59,107,0.2) 0%, rgba(43,74,111,0.2) 100%); border: 1px solid rgba(201, 162, 39, 0.3); border-radius: 12px; padding: 2rem; }
+        .report-section { margin-bottom: 2rem; }
+        .report-section:last-child { margin-bottom: 0; }
+        .report-title { font-family: 'Cinzel', serif; color: var(--gold-light); font-size: 1.1rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .report-content { color: var(--text-light); line-height: 1.8; }
+        .suggestion-list { list-style: none; }
+        .suggestion-item { padding: 0.75rem 1rem; background: rgba(0,0,0,0.2); border-left: 3px solid var(--gold-accent); margin-bottom: 0.75rem; border-radius: 0 6px 6px 0; }
+        .status-bar { background: rgba(13,13,20,0.95); border-top: 1px solid rgba(201, 162, 39, 0.2); padding: 0.75rem 2rem; display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); }
+        .status-info { display: flex; align-items: center; gap: 2rem; }
+        .status-item { display: flex; align-items: center; gap: 0.5rem; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sage-green); animation: statusPulse 2s infinite; }
+        @keyframes statusPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal { background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--tertiary-bg) 100%); border: 1px solid var(--gold-accent); border-radius: 16px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; transform: scale(0.9); transition: transform 0.3s ease; }
+        .modal-overlay.active .modal { transform: scale(1); }
+        .modal-header { padding: 1.5rem; border-bottom: 1px solid rgba(201, 162, 39, 0.2); display: flex; align-items: center; justify-content: space-between; }
+        .modal-title { font-family: 'Cinzel', serif; color: var(--gold-light); font-size: 1.2rem; }
+        .modal-close { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.5rem; }
+        .modal-body { padding: 1.5rem; }
+        .quick-capture textarea { width: 100%; min-height: 80px; padding: 0.75rem; background: rgba(0,0,0,0.4); border: 1px solid rgba(201,162,39,0.3); border-radius: 6px; color: var(--text-light); font-family: 'Crimson Text', serif; resize: none; }
+        .quick-capture textarea:focus { outline: none; border-color: var(--gold-accent); }
+        .empty-state { text-align: center; padding: 4rem 2rem; }
+        .empty-icon { font-size: 4rem; margin-bottom: 1rem; opacity: 0.5; }
+        .empty-title { font-family: 'Cinzel', serif; color: var(--gold-accent); margin-bottom: 0.5rem; }
+        .empty-text { color: var(--text-muted); font-style: italic; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--primary-bg); }
+        ::-webkit-scrollbar-thumb { background: var(--mystic-purple); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--gold-accent); }
+        @media (max-width: 1024px) { .main-content { flex-direction: column; } .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; } .sidebar-section { flex: 1; min-width: 250px; } .input-section { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) { .nav-tabs { display: none; } .logo-text { font-size: 1.2rem; } .fragments-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <canvas id="background-canvas"></canvas>
+    <div class="app-container">
+        <header class="header">
+            <nav class="nav-container">
+                <div class="logo">
+                    <div class="logo-symbol"><svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="45" stroke="#C9A227" stroke-width="2"/><circle cx="50" cy="50" r="35" stroke="#C9A227" stroke-width="1" stroke-dasharray="4 4"/><circle cx="50" cy="50" r="25" stroke="#4ECDC4" stroke-width="1"/><path d="M50 15 L55 45 L85 50 L55 55 L50 85 L45 55 L15 50 L45 45 Z" fill="#C9A227" opacity="0.8"/><circle cx="50" cy="50" r="8" fill="#4ECDC4"/></svg></div>
+                    <span class="logo-text">灵魂碎片</span>
+                </div>
+                <div class="nav-tabs">
+                    <button class="nav-tab active" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="icon">◈</span><span>首页</span></button>
+                    <button class="nav-tab" data-tab="record" onclick="switchTab('record')"><span class="icon">●</span><span>记录</span></button>
+                    <button class="nav-tab" data-tab="dream" onclick="switchTab('dream')"><span class="icon">✧</span><span>梦境</span></button>
+                    <button class="nav-tab" data-tab="idea" onclick="switchTab('idea')"><span class="icon">✿</span><span>创意</span></button>
+                    <button class="nav-tab" data-tab="game" onclick="switchTab('game')"><span class="icon">🎴</span><span>游戏</span></button>
+                    <button class="nav-tab" data-tab="insight" onclick="switchTab('insight')"><span class="icon">✦</span><span>洞察</span></button>
+                </div>
+                <button class="nav-tab settings-btn" onclick="showSettings()" title="AI设置"><span class="icon">⚙️</span></button>
+            </nav>
+        </header>
+        <main class="main-content">
+            <aside class="sidebar">
+                <section class="sidebar-section">
+                    <h3 class="sidebar-title">碎片分类</h3>
+                    <div class="category-list">
+                        <div class="category-item active" data-category="all" onclick="filterByCategory('all')"><span class="category-icon">◈</span><span>全部碎片</span><span class="category-count" id="count-all">0</span></div>
+                        <div class="category-item" data-category="event" onclick="filterByCategory('event')"><span class="category-icon">●</span><span>事件碎片</span><span class="category-count" id="count-event">0</span></div>
+                        <div class="category-item" data-category="idea" onclick="filterByCategory('idea')"><span class="category-icon">✿</span><span>创意闪念</span><span class="category-count" id="count-idea">0</span></div>
+                        <div class="category-item" data-category="dream" onclick="filterByCategory('dream')"><span class="category-icon">✧</span><span>梦境记录</span><span class="category-count" id="count-dream">0</span></div>
+                        <div class="category-item" data-category="task" onclick="filterByCategory('task')"><span class="category-icon">✉</span><span>待办事务</span><span class="category-count" id="count-task">0</span></div>
+                    </div>
+                </section>
+                <section class="sidebar-section">
+                    <h3 class="sidebar-title">神经网络</h3>
+                    <div class="neural-preview"><canvas id="neural-canvas"></canvas></div>
+                </section>
+                <section class="sidebar-section">
+                    <h3 class="sidebar-title">快速记录</h3>
+                    <div class="quick-capture">
+                        <textarea id="quick-input" placeholder="快速记录一个想法..."></textarea>
+                        <button class="btn btn-primary" style="width:100%;margin-top:0.75rem;justify-content:center;" onclick="quickCapture()">
+                            <span>+</span> 捕捉碎片
+                        </button>
+                    </div>
+                </section>
+            </aside>
+            <div class="content-area">
+                <div id="view-dashboard" class="view active">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h2 class="panel-title"><span>✦</span><span>灵魂星图</span></h2>
+                            <div class="panel-actions">
+                                <button class="btn" onclick="switchTab('record')"><span>+</span> 新建碎片</button>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="fragments-grid" id="dashboard-fragments"></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="view-record" class="view">
+                    <div class="panel">
+                        <div class="panel-header"><h2 class="panel-title"><span>●</span><span>记录碎片</span></h2></div>
+                        <div class="panel-body">
+                            <div class="input-section">
+                                <div class="main-input">
+                                    <div class="input-field">
+                                        <textarea id="fragment-content" placeholder="在此书写你的灵魂碎片...可以是事件、想法、灵感，或任何你想要记住的事物。"></textarea>
+                                    </div>
+                                    <div class="input-tools">
+                                        <button class="tool-btn" id="voice-btn" title="语音输入" onclick="toggleVoiceInput()">🎤</button>
+                                        <button class="tool-btn" title="上传图片" onclick="document.getElementById('image-upload').click()">🖼</button>
+                                        <input type="file" id="image-upload" accept="image/*" multiple style="display:none" onchange="handleImageUpload(event)">
+                                        <button class="tool-btn" title="添加文件" onclick="document.getElementById('file-upload').click()">📎</button>
+                                        <input type="file" id="file-upload" accept=".txt,.pdf,.doc,.docx" multiple style="display:none" onchange="handleFileUpload(event)">
+                                    </div>
+                                    <div class="uploaded-files" id="uploaded-files"></div>
+                                </div>
+                                <div class="side-input-panel">
+                                    <div class="tag-selector">
+                                        <div class="tag-group">
+                                            <span class="tag-group-label">碎片类型</span>
+                                            <div class="tag-options">
+                                                <span class="tag-option selected" data-tag="event" onclick="toggleTag(this)">事件</span>
+                                                <span class="tag-option" data-tag="idea" onclick="toggleTag(this)">创意</span>
+                                                <span class="tag-option" data-tag="dream" onclick="toggleTag(this)">梦境</span>
+                                                <span class="tag-option" data-tag="task" onclick="toggleTag(this)">待办</span>
+                                            </div>
+                                        </div>
+                                        <div class="tag-group">
+                                            <span class="tag-group-label">时间</span>
+                                            <div class="tag-options">
+                                                <span class="tag-option" data-tag="morning" onclick="toggleTag(this)">清晨</span>
+                                                <span class="tag-option" data-tag="afternoon" onclick="toggleTag(this)">午后</span>
+                                                <span class="tag-option" data-tag="evening" onclick="toggleTag(this)">傍晚</span>
+                                                <span class="tag-option" data-tag="night" onclick="toggleTag(this)">深夜</span>
+                                            </div>
+                                        </div>
+                                        <div class="tag-group">
+                                            <span class="tag-group-label">情绪</span>
+                                            <div class="tag-options">
+                                                <span class="tag-option" data-tag="joy" onclick="toggleTag(this)">喜悦</span>
+                                                <span class="tag-option" data-tag="peace" onclick="toggleTag(this)">平静</span>
+                                                <span class="tag-option" data-tag="anxiety" onclick="toggleTag(this)">焦虑</span>
+                                                <span class="tag-option" data-tag="sadness" onclick="toggleTag(this)">悲伤</span>
+                                                <span class="tag-option" data-tag="anger" onclick="toggleTag(this)">愤怒</span>
+                                            </div>
+                                        </div>
+                                        <div class="tag-group">
+                                            <span class="tag-group-label">强度</span>
+                                            <div class="tag-options">
+                                                <span class="tag-option" data-tag="1" onclick="toggleTag(this)">★</span>
+                                                <span class="tag-option" data-tag="2" onclick="toggleTag(this)">★★</span>
+                                                <span class="tag-option selected" data-tag="3" onclick="toggleTag(this)">★★★</span>
+                                                <span class="tag-option" data-tag="4" onclick="toggleTag(this)">★★★★</span>
+                                                <span class="tag-option" data-tag="5" onclick="toggleTag(this)">★★★★★</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-primary" style="justify-content:center;" onclick="saveFragment()">
+                                        <span>✦</span> 保存碎片
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel" style="margin-top:1.5rem;">
+                        <div class="panel-header"><h2 class="panel-title"><span>◈</span><span>已记录的碎片</span></h2></div>
+                        <div class="panel-body"><div class="fragments-grid" id="all-fragments"></div></div>
+                    </div>
+                </div>
+                <div id="view-dream" class="view">
+                    <div class="panel">
+                        <div class="panel-header"><h2 class="panel-title"><span>✧</span><span>梦境记录与分析</span></h2></div>
+                        <div class="panel-body">
+                            <div class="dream-recorder">
+                                <div class="dream-section">
+                                    <label class="dream-label"><span>🌙</span><span>梦境场景</span></label>
+                                    <textarea class="dream-textarea" id="dream-scene" placeholder="描述你梦中的场景、地点、环境..."></textarea>
+                                </div>
+                                <div class="dream-section">
+                                    <label class="dream-label"><span>👤</span><span>梦中人物</span></label>
+                                    <textarea class="dream-textarea" id="dream-characters" placeholder="梦到了哪些人？他们做了什么？"></textarea>
+                                </div>
+                                <div class="dream-section">
+                                    <label class="dream-label"><span>🔮</span><span>奇异元素</span></label>
+                                    <textarea class="dream-textarea" id="dream-elements" placeholder="梦中有什么不寻常的元素？超自然现象、奇怪的感觉..."></textarea>
+                                </div>
+                                <div class="dream-section">
+                                    <label class="dream-label"><span>💭</span><span>情绪感受</span></label>
+                                    <textarea class="dream-textarea" id="dream-emotion" placeholder="梦中你有什么感受？醒来后还记得什么情绪？"></textarea>
+                                </div>
+                                <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:1rem;" onclick="saveDream()">
+                                    <span>✦</span> 记录梦境
+                                </button>
+                            </div>
+                            <div class="panel" style="margin-top:1.5rem;">
+                                <div class="panel-header">
+                                    <h2 class="panel-title"><span>◈</span><span>梦境历史</span></h2>
+                                    <button class="btn" onclick="analyzeDreams()"><span>✧</span> 分析梦境</button>
+                                </div>
+                                <div class="panel-body"><div class="fragments-grid" id="dream-fragments"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="view-idea" class="view">
+                    <div class="panel">
+                        <div class="panel-header"><h2 class="panel-title"><span>✿</span><span>创意与闪念</span></h2></div>
+                        <div class="panel-body">
+                            <div class="input-section">
+                                <div class="main-input">
+                                    <div class="input-field">
+                                        <textarea id="idea-content" placeholder="记录你突然想到的创意、计划、或闪念..."></textarea>
+                                    </div>
+                                    <div class="input-tools">
+                                        <button class="tool-btn" onclick="toggleVoiceInput()">🎤</button>
+                                    </div>
+                                </div>
+                                <div class="side-input-panel">
+                                    <div class="tag-group">
+                                        <span class="tag-group-label">创意类型</span>
+                                        <div class="tag-options">
+                                            <span class="tag-option selected" data-tag="creative" onclick="toggleTag(this)">创作</span>
+                                            <span class="tag-option" data-tag="plan" onclick="toggleTag(this)">计划</span>
+                                            <span class="tag-option" data-tag="insight" onclick="toggleTag(this)">洞察</span>
+                                            <span class="tag-option" data-tag="flash" onclick="toggleTag(this)">闪念</span>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-primary" style="justify-content:center;" onclick="saveIdea()">
+                                        <span>✦</span> 保存创意
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="analysis-report" style="margin-top:1.5rem;">
+                                <div class="report-section">
+                                    <h3 class="report-title"><span>💡</span><span>创意解析</span></h3>
+                                    <div class="report-content" id="idea-analysis">
+                                        <p style="color:var(--text-muted);font-style:italic;">选择一个创意碎片，系统将自动分析其潜在价值和发展方向...</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="fragments-grid" id="idea-fragments" style="margin-top:1.5rem;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="view-game" class="view">
+                    <div class="panel">
+                        <div class="panel-header"><h2 class="panel-title"><span>🎴</span><span>记忆重组游戏</span></h2></div>
+                        <div class="panel-body game-container">
+                            <div class="game-instructions">
+                                <h3>连接你的碎片</h3>
+                                <p>将相关的记忆碎片拖拽到正确的位置，重新构建完整的记忆链条</p>
+                            </div>
+                            <div class="game-board" id="game-board">
+                                <div class="game-slot" data-slot="0">?</div>
+                                <div class="game-slot" data-slot="1">?</div>
+                                <div class="game-slot" data-slot="2">?</div>
+                                <div class="game-slot" data-slot="3">?</div>
+                                <div class="game-slot" data-slot="4">?</div>
+                                <div class="game-slot" data-slot="5">?</div>
+                                <div class="game-slot" data-slot="6">?</div>
+                                <div class="game-slot" data-slot="7">?</div>
+                                <div class="game-slot" data-slot="8">?</div>
+                            </div>
+                            <div class="fragment-pool" id="fragment-pool"></div>
+                            <button class="btn" style="margin-top:1.5rem;" onclick="startNewGame()"><span>↻</span> 开始新游戏</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="view-insight" class="view">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h2 class="panel-title"><span>✦</span><span>自我洞察报告</span></h2>
+                            <div class="panel-actions"><button class="btn" onclick="generateInsight()"><span>✧</span> 生成新报告</button></div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="analysis-report" id="insight-report">
+                                <div class="report-section">
+                                    <h3 class="report-title"><span>📊</span><span>碎片统计</span></h3>
+                                    <div class="report-content" id="stats-content"></div>
+                                </div>
+                                <div class="report-section">
+                                    <h3 class="report-title"><span>🔄</span><span>周期模式</span></h3>
+                                    <div class="report-content" id="patterns-content"></div>
+                                </div>
+                                <div class="report-section">
+                                    <h3 class="report-title"><span>💎</span><span>核心主题</span></h3>
+                                    <div class="report-content" id="themes-content"></div>
+                                </div>
+                                <div class="report-section">
+                                    <h3 class="report-title"><span>✨</span><span>建议与提醒</span></h3>
+                                    <ul class="suggestion-list" id="suggestions-content"></ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer class="status-bar">
+            <div class="status-info">
+                <div class="status-item"><span class="status-dot"></span><span>系统就绪</span></div>
+                <div class="status-item"><span>碎片总数: <strong id="total-fragments">0</strong></span></div>
+                <div class="status-item"><span>神经网络节点: <strong id="neural-nodes">0</strong></span></div>
+            </div>
+            <div class="status-info"><span>最后同步: <span id="last-sync">--</span></span></div>
+        </footer>
+    </div>
+    <div class="reminder-toast" id="reminder-toast" style="display:none;">
+        <button class="reminder-close" onclick="hideReminder()">×</button>
+        <div class="reminder-header"><span class="reminder-icon">⏰</span><span class="reminder-title">记忆提醒</span></div>
+        <div class="reminder-content" id="reminder-content"></div>
+    </div>
+    <div class="modal-overlay" id="fragment-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">碎片详情</h3>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
+    <script>
+        const DB_NAME = 'SoulFragmentsDB', DB_VERSION = 1;
+        let db = null, fragments = [], currentCategory = 'all', isRecording = false, recognition = null, uploadedFiles = [];
+        let storageFolderHandle = null;
+        
+        const AI_PROVIDERS = [
+            { id: 'ollama', name: 'Ollama (本地)', apiUrl: 'http://localhost:11434/api/generate', defaultModel: 'qwen:7b', requiresKey: false },
+            { id: 'dashscope', name: '阿里云DashScope', apiUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', defaultModel: 'deepseek-v4-pro', requiresKey: true },
+            { id: 'doubao', name: '豆包API', apiUrl: 'https://api.doubao.com/v1/chat/completions', defaultModel: 'Doubao', requiresKey: true },
+            { id: 'openrouter', name: 'OpenRouter', apiUrl: 'https://openrouter.ai/api/v1/chat/completions', defaultModel: 'deepseek-v4-flash', requiresKey: true },
+            { id: 'groq', name: 'Groq Cloud', apiUrl: 'https://api.groq.com/openai/v1/chat/completions', defaultModel: 'mixtral-8x7b-32768', requiresKey: true },
+            { id: 'custom', name: '自定义API', apiUrl: '', defaultModel: '', requiresKey: false }
+        ];
+
+        let aiConfig = loadAIConfig();
+        
+        function getStorageConfig() {
+            const saved = localStorage.getItem('soulshards_storage');
+            if (saved) return JSON.parse(saved);
+            return { folderName: 'SoulFragments_Files', useLocalStorage: true };
+        }
+        
+        function saveStorageConfig(config) {
+            localStorage.setItem('soulshards_storage', JSON.stringify(config));
+        }
+        
+        async function selectStorageFolder() {
+            try {
+                storageFolderHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+                const config = getStorageConfig();
+                config.folderHandle = storageFolderHandle;
+                config.useLocalStorage = false;
+                saveStorageConfig(config);
+                showReminder('存储文件夹已设置', `已选择: ${storageFolderHandle.name}`);
+                updateStorageDisplay();
+                return true;
+            } catch (error) {
+                if (error.name !== 'AbortError') {
+                    console.warn('无法选择文件夹:', error);
+                    showReminder('设置失败', '请使用本地存储模式');
+                }
+                return false;
+            }
+        }
+        
+        function updateStorageDisplay() {
+            const display = document.getElementById('storage-folder-display');
+            if (!display) return;
+            const config = getStorageConfig();
+            if (config.useLocalStorage) {
+                display.innerHTML = '<span style="color:var(--text-muted);">📁 本地存储模式</span>';
+            } else if (storageFolderHandle) {
+                display.innerHTML = `<span style="color:var(--gold-accent);">📁 ${storageFolderHandle.name}</span>`;
+            } else {
+                display.innerHTML = '<span style="color:var(--text-muted);">📁 未设置</span>';
+            }
+        }
+        
+        async function saveFileToStorage(file, subfolder = '') {
+            const config = getStorageConfig();
+            if (config.useLocalStorage) {
+                return await saveFileAsBase64(file);
+            }
+            if (!storageFolderHandle) {
+                const loadedConfig = config;
+                if (loadedConfig.folderHandle) {
+                    storageFolderHandle = loadedConfig.folderHandle;
+                } else {
+                    return await saveFileAsBase64(file);
+                }
+            }
+            try {
+                const folder = subfolder ? await storageFolderHandle.getDirectoryHandle(subfolder, { create: true }) : storageFolderHandle;
+                const fileHandle = await folder.getFileHandle(file.name, { create: true });
+                const writable = await fileHandle.createWritable();
+                await writable.write(file);
+                await writable.close();
+                return `local://${subfolder ? subfolder + '/' : ''}${file.name}`;
+            } catch (error) {
+                console.warn('文件保存失败，使用Base64:', error);
+                return await saveFileAsBase64(file);
+            }
+        }
+        
+        async function saveFileAsBase64(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.readAsDataURL(file);
+            });
+        }
+        
+        async function loadFileFromStorage(path) {
+            if (path.startsWith('local://')) {
+                const config = getStorageConfig();
+                if (config.useLocalStorage || !storageFolderHandle) return null;
+                const relativePath = path.replace('local://', '');
+                const parts = relativePath.split('/');
+                let current = storageFolderHandle;
+                for (let i = 0; i < parts.length - 1; i++) {
+                    current = await current.getDirectoryHandle(parts[i]);
+                }
+                const fileHandle = await current.getFileHandle(parts[parts.length - 1]);
+                const file = await fileHandle.getFile();
+                return await file.arrayBuffer();
+            } else if (path.startsWith('data:')) {
+                return path;
+            }
+            return null;
+        }
+        
+        function useLocalStorageMode() {
+            const config = getStorageConfig();
+            config.useLocalStorage = true;
+            config.folderHandle = null;
+            saveStorageConfig(config);
+            storageFolderHandle = null;
+            updateStorageDisplay();
+            showReminder('已切换', '文件将使用Base64格式存储在IndexedDB中');
+        }
+
+        function loadAIConfig() {
+            const saved = localStorage.getItem('soulshards_ai_config');
+            if (saved) {
+                return JSON.parse(saved);
+            }
+            return {
+                provider: 'dashscope',
+                apiUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
+                model: 'deepseek-v4-pro',
+                apiKey: ''
+            };
+        }
+
+        function saveAIConfig(config) {
+            aiConfig = config;
+            localStorage.setItem('soulshards_ai_config', JSON.stringify(config));
+        }
+
+        async function callAI(prompt) {
+            const provider = AI_PROVIDERS.find(p => p.id === aiConfig.provider);
+            if (!provider) {
+                console.error('未找到AI服务商配置');
+                return null;
+            }
+            
+            console.log(`=== 调用AI服务 ===`);
+            console.log(`服务商: ${provider.name}`);
+            console.log(`API地址: ${aiConfig.apiUrl || provider.apiUrl}`);
+            console.log(`模型: ${aiConfig.model}`);
+            console.log(`Prompt长度: ${prompt.length} 字符`);
+            
+            try {
+                const headers = { 'Content-Type': 'application/json' };
+                if (provider.requiresKey && aiConfig.apiKey) {
+                    headers['Authorization'] = `Bearer ${aiConfig.apiKey}`;
+                }
+                
+                let body;
+                if (provider.id === 'ollama') {
+                    body = JSON.stringify({ 
+                        model: aiConfig.model, 
+                        prompt: prompt, 
+                        stream: false 
+                    });
+                } else {
+                    body = JSON.stringify({
+                        model: aiConfig.model,
+                        messages: [{ role: 'user', content: prompt }],
+                        stream: false
+                    });
+                }
+                
+                console.log('请求Body:', JSON.stringify(JSON.parse(body), null, 2).substring(0, 500) + '...');
+                
+                const response = await fetch(aiConfig.apiUrl || provider.apiUrl, {
+                    method: 'POST',
+                    headers: headers,
+                    body: body
+                });
+                
+                const data = await response.json();
+                console.log('API响应状态:', response.status);
+                console.log('API响应数据:', JSON.stringify(data, null, 2));
+                
+                if (!response.ok) {
+                    const errorMsg = data.error?.message || data.message || `HTTP error ${response.status}`;
+                    console.error('API请求失败:', errorMsg);
+                    throw new Error(errorMsg);
+                }
+                
+                let result = null;
+                if (provider.id === 'ollama') {
+                    result = data.response || null;
+                } else {
+                    if (data.choices && data.choices.length > 0) {
+                        result = data.choices[0].message?.content || data.choices[0].text || null;
+                    }
+                }
+                
+                if (result) {
+                    console.log('AI返回结果:', result.substring(0, 200) + (result.length > 200 ? '...' : ''));
+                } else {
+                    console.warn('AI返回为空，检查响应格式');
+                    throw new Error('无效的响应格式');
+                }
+                
+                return result;
+            } catch (error) {
+                console.error('AI调用失败:', error);
+                return null;
+            }
+        }
+
+        function showSettings() {
+            const providerOptions = AI_PROVIDERS.map(p => 
+                `<option value="${p.id}" ${aiConfig.provider === p.id ? 'selected' : ''}>${p.name}</option>`
+            ).join('');
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay active';
+            modal.innerHTML = `
+                <div class="modal" style="max-width:600px;">
+                    <div class="modal-header">
+                        <h3 class="modal-title">⚙️ AI 设置</h3>
+                        <button class="modal-close" onclick="this.parentElement.parentElement.parentElement.remove()">×</button>
+                    </div>
+                    <div class="modal-body" style="padding:1.5rem;">
+                        <div style="margin-bottom:1rem;">
+                            <label style="display:block;margin-bottom:0.5rem;color:var(--gold-accent);">AI 服务商</label>
+                            <select id="ai-provider" onchange="updateProvider()" style="width:100%;padding:0.5rem;border:1px solid var(--gold-border);border-radius:4px;background:var(--dark-bg);color:var(--text-primary);">
+                                ${providerOptions}
+                            </select>
+                        </div>
+                        <div style="margin-bottom:1rem;">
+                            <label style="display:block;margin-bottom:0.5rem;color:var(--gold-accent);">API 地址</label>
+                            <input type="text" id="api-url" value="${aiConfig.apiUrl}" style="width:100%;padding:0.5rem;border:1px solid var(--gold-border);border-radius:4px;background:var(--dark-bg);color:var(--text-primary);" placeholder="输入API地址">
+                        </div>
+                        <div style="margin-bottom:1rem;">
+                            <label style="display:block;margin-bottom:0.5rem;color:var(--gold-accent);">模型名称</label>
+                            <input type="text" id="ai-model" value="${aiConfig.model}" style="width:100%;padding:0.5rem;border:1px solid var(--gold-border);border-radius:4px;background:var(--dark-bg);color:var(--text-primary);" placeholder="输入模型名称">
+                        </div>
+                        <div id="api-key-section" style="margin-bottom:1rem;">
+                            <label style="display:block;margin-bottom:0.5rem;color:var(--gold-accent);">API Key <span style="color:var(--text-muted);font-size:0.8rem;">(部分服务商需要)</span></label>
+                            <input type="password" id="api-key" value="${aiConfig.apiKey}" style="width:100%;padding:0.5rem;border:1px solid var(--gold-border);border-radius:4px;background:var(--dark-bg);color:var(--text-primary);" placeholder="输入API密钥，部分服务商需要">
+                            <p style="font-size:0.8rem;color:var(--text-muted);margin-top:0.3rem;">获取免费API Key: <a href="https://openrouter.ai/" target="_blank" style="color:var(--gold-accent);">OpenRouter</a> | <a href="https://console.groq.com/" target="_blank" style="color:var(--gold-accent);">Groq</a></p>
+                        </div>
+                        <div style="margin-bottom:1rem;padding:1rem;border:1px solid var(--gold-border);border-radius:4px;background:rgba(201, 162, 39, 0.05);">
+                            <label style="display:block;margin-bottom:0.5rem;color:var(--gold-accent);">📁 文件存储位置</label>
+                            <div id="storage-folder-display" style="margin-bottom:0.5rem;"></div>
+                            <button class="btn" onclick="selectStorageFolder()">选择本地文件夹</button>
+                            <button class="btn" onclick="useLocalStorageMode()">使用本地存储</button>
+                            <p style="font-size:0.8rem;color:var(--text-muted);margin-top:0.5rem;">提示: 选择本地文件夹可将图片和文件存储在你的电脑中，避免浏览器存储限制</p>
+                        </div>
+                        <div id="test-result" style="margin-bottom:1rem;padding:0.75rem;border-radius:4px;display:none;"></div>
+                        <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:1.5rem;">
+                            <button class="btn" onclick="testAIConnection()">测试连接</button>
+                            <button class="btn" onclick="this.parentElement.parentElement.parentElement.remove()">取消</button>
+                            <button class="btn btn-primary" onclick="saveAIConfigAndClose()">保存设置</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            updateStorageDisplay();
+        }
+
+        async function testAIConnection() {
+            const resultDiv = document.getElementById('test-result');
+            resultDiv.style.display = 'block';
+            resultDiv.style.background = 'rgba(201, 162, 39, 0.1)';
+            resultDiv.style.border = '1px solid var(--gold-accent)';
+            resultDiv.innerHTML = '<span style="color:var(--gold-accent);">⏳ 正在测试连接...</span>';
+            
+            const providerId = document.getElementById('ai-provider').value;
+            const apiUrl = document.getElementById('api-url').value;
+            const model = document.getElementById('ai-model').value;
+            const apiKey = document.getElementById('api-key').value;
+            
+            const testPrompt = '请回复"连接成功"，以证明API正常工作。';
+            
+            try {
+                const provider = AI_PROVIDERS.find(p => p.id === providerId);
+                const headers = { 'Content-Type': 'application/json' };
+                if (provider?.requiresKey && apiKey) {
+                    headers['Authorization'] = `Bearer ${apiKey}`;
+                }
+                
+                let body;
+                if (providerId === 'ollama') {
+                    body = JSON.stringify({ model, prompt: testPrompt, stream: false });
+                } else {
+                    body = JSON.stringify({
+                        model,
+                        messages: [{ role: 'user', content: testPrompt }],
+                        stream: false
+                    });
+                }
+                
+                const response = await fetch(apiUrl || provider?.apiUrl, {
+                    method: 'POST',
+                    headers: headers,
+                    body: body
+                });
+                
+                console.log('API Status:', response.status);
+                const data = await response.json();
+                console.log('API Response:', JSON.stringify(data, null, 2));
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${data.error?.message || data.detail || '未知错误'}`);
+                }
+                
+                let result;
+                if (providerId === 'ollama') {
+                    result = data.response;
+                } else {
+                    result = data.choices?.[0]?.message?.content || data.choices?.[0]?.text;
+                }
+                
+                if (result) {
+                    resultDiv.style.background = 'rgba(46, 204, 113, 0.1)';
+                    resultDiv.style.border = '1px solid #2ecc71';
+                    resultDiv.innerHTML = `<span style="color:#2ecc71;">✅ 连接成功！</span><br><span style="font-size:0.9rem;">AI回复: ${result}</span>`;
+                } else {
+                    throw new Error('无效的响应格式');
+                }
+            } catch (error) {
+                console.error('API Error:', error);
+                resultDiv.style.background = 'rgba(231, 76, 60, 0.1)';
+                resultDiv.style.border = '1px solid #e74c3c';
+                let errorMsg = error.message;
+                if (error.message.includes('Failed to fetch')) {
+                    errorMsg = '网络连接失败，请检查网络或API地址是否正确';
+                } else if (error.message.includes('CORS')) {
+                    errorMsg = '跨域请求被阻止，请检查API配置';
+                }
+                resultDiv.innerHTML = `<span style="color:#e74c3c;">❌ 连接失败</span><br><span style="font-size:0.9rem;">${errorMsg}</span><br><span style="font-size:0.8rem;color:#aaa;">请打开浏览器控制台(F12)查看详细日志</span>`;
+            }
+        }
+
+        function updateProvider() {
+            const providerId = document.getElementById('ai-provider')?.value;
+            const provider = AI_PROVIDERS.find(p => p.id === providerId);
+            const keySection = document.getElementById('api-key-section');
+            
+            if (provider) {
+                document.getElementById('api-url').value = provider.apiUrl || aiConfig.apiUrl;
+                document.getElementById('ai-model').value = provider.defaultModel || aiConfig.model;
+                keySection.style.display = provider.requiresKey ? 'block' : 'none';
+            }
+        }
+
+        function saveAIConfigAndClose() {
+            const config = {
+                provider: document.getElementById('ai-provider').value,
+                apiUrl: document.getElementById('api-url').value,
+                model: document.getElementById('ai-model').value,
+                apiKey: document.getElementById('api-key').value
+            };
+            saveAIConfig(config);
+            document.querySelector('.modal-overlay.active')?.remove();
+            showReminder('设置已保存', 'AI配置已更新');
+        }
+
+        async function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => { db = request.result; resolve(db); };
+                request.onupgradeneeded = (event) => {
+                    const database = event.target.result;
+                    if (!database.objectStoreNames.contains('fragments')) {
+                        const store = database.createObjectStore('fragments', { keyPath: 'id' });
+                        store.createIndex('type', 'type', { unique: false });
+                        store.createIndex('createdAt', 'createdAt', { unique: false });
+                        store.createIndex('remindAt', 'remindAt', { unique: false });
+                    }
+                };
+            });
+        }
+
+        async function loadFragments() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['fragments'], 'readonly');
+                const store = transaction.objectStore('fragments');
+                const request = store.getAll();
+                request.onsuccess = () => { fragments = request.result || []; resolve(fragments); };
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function saveFragmentToDB(fragment) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['fragments'], 'readwrite');
+                const store = transaction.objectStore('fragments');
+                const request = store.put(fragment);
+                request.onsuccess = () => resolve(fragment);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function deleteFragmentFromDB(id) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['fragments'], 'readwrite');
+                const store = transaction.objectStore('fragments');
+                const request = store.delete(id);
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function generateId() { return 'frag_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9); }
+
+        function formatTime(date) {
+            const d = new Date(date), now = new Date(), diff = now - d;
+            if (diff < 60000) return '刚刚';
+            if (diff < 3600000) return Math.floor(diff / 60000) + '分钟前';
+            if (diff < 86400000) return Math.floor(diff / 3600000) + '小时前';
+            if (diff < 604800000) return Math.floor(diff / 86400000) + '天前';
+            return d.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' });
+        }
+
+        function getTypeIcon(type) { const icons = { event: '●', idea: '✿', dream: '✧', task: '✉', memory: '◈' }; return icons[type] || '◈'; }
+        function getTypeName(type) { const names = { event: '事件', idea: '创意', dream: '梦境', task: '待办', memory: '记忆' }; return names[type] || '碎片'; }
+
+        const neuralCanvas = document.getElementById('neural-canvas'), neuralCtx = neuralCanvas?.getContext('2d');
+        let neuralNodes = [];
+
+        function initNeuralCanvas() {
+            if (!neuralCanvas) return;
+            const container = neuralCanvas.parentElement;
+            neuralCanvas.width = container.offsetWidth;
+            neuralCanvas.height = container.offsetHeight;
+        }
+
+        function createNeuralNodes() {
+            if (!neuralCtx) return;
+            neuralNodes = [];
+            fragments.slice(0, 15).forEach((frag) => {
+                neuralNodes.push({
+                    x: Math.random() * neuralCanvas.width,
+                    y: Math.random() * neuralCanvas.height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    radius: 4 + Math.random() * 4,
+                    color: frag.type === 'dream' ? '#4ECDC4' : frag.type === 'idea' ? '#C9A227' : frag.type === 'event' ? '#E8D48B' : '#8B2942',
+                    fragment: frag
+                });
+            });
+            document.getElementById('neural-nodes').textContent = neuralNodes.length;
+        }
+
+        function drawNeuralNetwork() {
+            if (!neuralCtx || !neuralCanvas) return;
+            neuralCtx.clearRect(0, 0, neuralCanvas.width, neuralCanvas.height);
+            neuralNodes.forEach((node, i) => {
+                neuralNodes.forEach((other, j) => {
+                    if (i < j) {
+                        const dist = Math.hypot(node.x - other.x, node.y - other.y);
+                        if (dist < 150) {
+                            neuralCtx.beginPath();
+                            neuralCtx.strokeStyle = `rgba(201, 162, 39, ${0.2 * (1 - dist / 150)})`;
+                            neuralCtx.lineWidth = 1;
+                            neuralCtx.moveTo(node.x, node.y);
+                            neuralCtx.lineTo(other.x, other.y);
+                            neuralCtx.stroke();
+                        }
+                    }
+                });
+            });
+            neuralNodes.forEach(node => {
+                const gradient = neuralCtx.createRadialGradient(node.x, node.y, 0, node.x, node.y, node.radius * 2);
+                gradient.addColorStop(0, node.color);
+                gradient.addColorStop(1, 'transparent');
+                neuralCtx.beginPath();
+                neuralCtx.fillStyle = gradient;
+                neuralCtx.arc(node.x, node.y, node.radius * 2, 0, Math.PI * 2);
+                neuralCtx.fill();
+                neuralCtx.beginPath();
+                neuralCtx.fillStyle = node.color;
+                neuralCtx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+                neuralCtx.fill();
+                node.x += node.vx;
+                node.y += node.vy;
+                if (node.x < 0 || node.x > neuralCanvas.width) node.vx *= -1;
+                if (node.y < 0 || node.y > neuralCanvas.height) node.vy *= -1;
+            });
+            requestAnimationFrame(drawNeuralNetwork);
+        }
+
+        const bgCanvas = document.getElementById('background-canvas'), bgCtx = bgCanvas.getContext('2d');
+        let particles = [], shootingStars = [], magicCircles = [];
+
+        function initBackgroundCanvas() {
+            if (!bgCanvas) return;
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+
+        function createParticles() {
+            particles = [];
+            for (let i = 0; i < 200; i++) {
+                particles.push({
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * bgCanvas.height,
+                    size: Math.random() * 2 + 0.5,
+                    speedX: (Math.random() - 0.5) * 0.3,
+                    speedY: (Math.random() - 0.5) * 0.3,
+                    opacity: Math.random() * 0.5 + 0.2,
+                    twinkle: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function createMagicCircle() {
+            return {
+                x: Math.random() * bgCanvas.width,
+                y: Math.random() * bgCanvas.height,
+                radius: 50 + Math.random() * 100,
+                rotation: 0,
+                rotationSpeed: (Math.random() - 0.5) * 0.005,
+                opacity: 0.1 + Math.random() * 0.1,
+                color: Math.random() > 0.5 ? '#4A3B6B' : '#2B4A6F'
+            };
+        }
+
+        function drawBackground() {
+            if (!bgCtx || !bgCanvas) return;
+            bgCtx.fillStyle = 'rgba(13, 13, 20, 0.1)';
+            bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+            particles.forEach(p => {
+                p.x += p.speedX; p.y += p.speedY; p.twinkle += 0.02;
+                if (p.x < 0) p.x = bgCanvas.width;
+                if (p.x > bgCanvas.width) p.x = 0;
+                if (p.y < 0) p.y = bgCanvas.height;
+                if (p.y > bgCanvas.height) p.y = 0;
+                const currentOpacity = p.opacity * (0.5 + 0.5 * Math.sin(p.twinkle));
+                bgCtx.beginPath();
+                bgCtx.fillStyle = `rgba(232, 212, 139, ${currentOpacity})`;
+                bgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                bgCtx.fill();
+            });
+            if (Math.random() < 0.002) {
+                shootingStars.push({
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * bgCanvas.height * 0.5,
+                    length: 50 + Math.random() * 100,
+                    speed: 10 + Math.random() * 15,
+                    angle: Math.PI / 4 + Math.random() * 0.3
+                });
+            }
+            shootingStars = shootingStars.filter(star => {
+                star.x += Math.cos(star.angle) * star.speed;
+                star.y += Math.sin(star.angle) * star.speed;
+                const gradient = bgCtx.createLinearGradient(star.x, star.y, star.x - Math.cos(star.angle) * star.length, star.y - Math.sin(star.angle) * star.length);
+                gradient.addColorStop(0, 'rgba(255, 255, 255, 0.8)');
+                gradient.addColorStop(1, 'transparent');
+                bgCtx.beginPath();
+                bgCtx.strokeStyle = gradient;
+                bgCtx.lineWidth = 2;
+                bgCtx.moveTo(star.x, star.y);
+                bgCtx.lineTo(star.x - Math.cos(star.angle) * star.length, star.y - Math.sin(star.angle) * star.length);
+                bgCtx.stroke();
+                return star.x < bgCanvas.width && star.y < bgCanvas.height;
+            });
+            if (magicCircles.length < 3 && Math.random() < 0.001) magicCircles.push(createMagicCircle());
+            magicCircles.forEach(circle => {
+                circle.rotation += circle.rotationSpeed;
+                bgCtx.save();
+                bgCtx.translate(circle.x, circle.y);
+                bgCtx.rotate(circle.rotation);
+                bgCtx.beginPath();
+                bgCtx.strokeStyle = circle.color;
+                bgCtx.lineWidth = 1;
+                bgCtx.globalAlpha = circle.opacity;
+                bgCtx.arc(0, 0, circle.radius, 0, Math.PI * 2);
+                bgCtx.stroke();
+                for (let i = 0; i < 6; i++) {
+                    const angle = (i / 6) * Math.PI * 2;
+                    const x = Math.cos(angle) * circle.radius * 0.8;
+                    const y = Math.sin(angle) * circle.radius * 0.8;
+                    bgCtx.beginPath();
+                    bgCtx.arc(x, y, 5, 0, Math.PI * 2);
+                    bgCtx.stroke();
+                    bgCtx.beginPath();
+                    bgCtx.moveTo(0, 0);
+                    bgCtx.lineTo(x, y);
+                    bgCtx.stroke();
+                }
+                bgCtx.restore();
+            });
+            magicCircles = magicCircles.filter(c => c.opacity > 0.02);
+            requestAnimationFrame(drawBackground);
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.tab === tabName);
+            });
+            document.querySelectorAll('.view').forEach(view => {
+                view.classList.toggle('active', view.id === `view-${tabName}`);
+            });
+            if (tabName === 'game') startNewGame();
+            else if (tabName === 'insight') generateInsight();
+            else if (tabName === 'record' || tabName === 'dashboard') renderFragments();
+            else if (tabName === 'dream') renderDreamFragments();
+            else if (tabName === 'idea') renderIdeaFragments();
+            updateCounts();
+        }
+
+        function filterByCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.category-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.category === category);
+            });
+            renderFragments();
+        }
+
+        function toggleTag(element) {
+            const tag = element.dataset.tag;
+            if (['event', 'idea', 'dream', 'task'].includes(tag) || ['creative', 'plan', 'insight', 'flash'].includes(tag)) {
+                document.querySelectorAll(`.tag-option[data-tag="${tag}"]`).forEach(t => t.classList.remove('selected'));
+            }
+            element.classList.toggle('selected');
+        }
+
+        function getSelectedTags() {
+            const tags = { type: 'event' };
+            document.querySelectorAll('.tag-option.selected').forEach(tag => {
+                const tagName = tag.dataset.tag;
+                if (['event', 'idea', 'dream', 'task'].includes(tagName)) tags.type = tagName;
+                else if (['morning', 'afternoon', 'evening', 'night'].includes(tagName)) tags.time = tagName;
+                else if (['joy', 'peace', 'anxiety', 'sadness', 'anger'].includes(tagName)) tags.emotion = tagName;
+                else if (['creative', 'plan', 'insight', 'flash'].includes(tagName)) tags.ideaType = tagName;
+                else if (!isNaN(tagName)) tags.intensity = parseInt(tagName);
+            });
+            return tags;
+        }
+
+        function clearTagSelection() {
+            document.querySelectorAll('.tag-option').forEach(tag => tag.classList.remove('selected'));
+            document.querySelector('.tag-option[data-tag="event"]')?.classList.add('selected');
+            document.querySelector('.tag-option[data-tag="3"]')?.classList.add('selected');
+        }
+
+        function updateCounts() {
+            const counts = { all: fragments.length, event: 0, idea: 0, dream: 0, task: 0 };
+            fragments.forEach(f => { if (counts[f.type] !== undefined) counts[f.type]++; });
+            Object.keys(counts).forEach(key => {
+                const el = document.getElementById(`count-${key}`);
+                if (el) el.textContent = counts[key];
+            });
+            document.getElementById('total-fragments').textContent = fragments.length;
+            document.getElementById('last-sync').textContent = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function renderFragmentCard(fragment) {
+            const tags = [];
+            if (fragment.tags) {
+                if (fragment.tags.emotion) tags.push(fragment.tags.emotion);
+                if (fragment.tags.time) tags.push(fragment.tags.time);
+                if (fragment.tags.intensity) tags.push('★'.repeat(fragment.tags.intensity));
+            }
+            return `<div class="fragment-card" onclick="showFragmentDetail('${fragment.id}')"><div class="fragment-header"><span class="fragment-type">${getTypeIcon(fragment.type)} ${getTypeName(fragment.type)}</span><span class="fragment-time">${formatTime(fragment.createdAt)}</span></div><div class="fragment-title">${fragment.content.substring(0, 50)}${fragment.content.length > 50 ? '...' : ''}</div><div class="fragment-content">${fragment.content}</div><div class="fragment-footer"><div class="fragment-tags">${tags.slice(0, 3).map(t => `<span class="fragment-tag">${t}</span>`).join('')}</div><span class="fragment-connections">◈ ${fragment.connections?.length || 0}</span></div></div>`;
+        }
+
+        function renderFragments() {
+            const filtered = currentCategory === 'all' ? fragments : fragments.filter(f => f.type === currentCategory);
+            const sorted = [...filtered].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            const dashboardEl = document.getElementById('dashboard-fragments');
+            const allEl = document.getElementById('all-fragments');
+            const emptyState = `<div class="empty-state" style="grid-column: 1 / -1;"><div class="empty-icon">◈</div><div class="empty-title">灵魂星图空空如也</div><div class="empty-text">开始记录你的第一个碎片，让灵魂的光芒逐渐绽放...</div></div>`;
+            const html = sorted.length === 0 ? emptyState : sorted.map(renderFragmentCard).join('');
+            if (dashboardEl) dashboardEl.innerHTML = html;
+            if (allEl) allEl.innerHTML = html;
+        }
+
+        function renderDreamFragments() {
+            const dreams = fragments.filter(f => f.type === 'dream').sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            const el = document.getElementById('dream-fragments');
+            const emptyState = `<div class="empty-state" style="grid-column: 1 / -1;"><div class="empty-icon">✧</div><div class="empty-title">梦境之书空白</div><div class="empty-text">记录你的梦境，探索潜意识的奥秘...</div></div>`;
+            el.innerHTML = dreams.length === 0 ? emptyState : dreams.map(renderFragmentCard).join('');
+        }
+
+        function renderIdeaFragments() {
+            const ideas = fragments.filter(f => f.type === 'idea').sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            const el = document.getElementById('idea-fragments');
+            const emptyState = `<div class="empty-state" style="grid-column: 1 / -1;"><div class="empty-icon">✿</div><div class="empty-title">创意花园等待播种</div><div class="empty-text">记录你的闪念与创意，让灵感生根发芽...</div></div>`;
+            el.innerHTML = ideas.length === 0 ? emptyState : ideas.map(renderFragmentCard).join('');
+        }
+
+        async function saveFragment() {
+            const content = document.getElementById('fragment-content')?.value.trim();
+            if (!content) { alert('请输入碎片内容'); return; }
+            const tags = getSelectedTags();
+            const fragment = {
+                id: generateId(),
+                type: tags.type || 'event',
+                content: content,
+                tags: tags,
+                connections: [],
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+                remindAt: null,
+                mediaUrls: [...uploadedFiles]
+            };
+            await saveFragmentToDB(fragment);
+            fragments.push(fragment);
+            document.getElementById('fragment-content').value = '';
+            uploadedFiles = [];
+            document.getElementById('uploaded-files').innerHTML = '';
+            clearTagSelection();
+            renderFragments();
+            updateCounts();
+            createNeuralNodes();
+            showReminder('碎片已保存', '你的灵魂碎片已被记录到神经网络中');
+        }
+
+        async function saveDream() {
+            const scene = document.getElementById('dream-scene')?.value.trim();
+            const characters = document.getElementById('dream-characters')?.value.trim();
+            const elements = document.getElementById('dream-elements')?.value.trim();
+            const emotion = document.getElementById('dream-emotion')?.value.trim();
+            if (!scene && !characters && !elements && !emotion) { alert('请填写至少一项梦境内容'); return; }
+            const content = `场景: ${scene || '未知'}\n人物: ${characters || '未知'}\n奇异元素: ${elements || '无'}\n情绪感受: ${emotion || '平静'}`;
+            const fragment = {
+                id: generateId(),
+                type: 'dream',
+                content: content,
+                tags: { type: 'dream', emotion: emotion || 'peace', intensity: 3 },
+                connections: [],
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+                remindAt: null,
+                mediaUrls: []
+            };
+            await saveFragmentToDB(fragment);
+            fragments.push(fragment);
+            document.getElementById('dream-scene').value = '';
+            document.getElementById('dream-characters').value = '';
+            document.getElementById('dream-elements').value = '';
+            document.getElementById('dream-emotion').value = '';
+            renderDreamFragments();
+            updateCounts();
+            createNeuralNodes();
+            showReminder('梦境已记录', '你的梦境已被捕捉到灵魂星图中');
+        }
+
+        async function saveIdea() {
+            const content = document.getElementById('idea-content')?.value.trim();
+            if (!content) { alert('请输入创意内容'); return; }
+            const tags = getSelectedTags();
+            const fragment = {
+                id: generateId(),
+                type: 'idea',
+                content: content,
+                tags: { type: 'idea', ideaType: tags.ideaType || 'flash', intensity: tags.intensity || 3 },
+                connections: [],
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+                remindAt: null,
+                mediaUrls: []
+            };
+            await saveFragmentToDB(fragment);
+            fragments.push(fragment);
+            document.getElementById('idea-content').value = '';
+            clearTagSelection();
+            renderIdeaFragments();
+            updateCounts();
+            createNeuralNodes();
+            analyzeIdea(fragment);
+            showReminder('创意已保存', '你的灵感已被记录');
+        }
+
+        async function analyzeIdea(fragment) {
+            const analysis = document.getElementById('idea-analysis');
+            analysis.innerHTML = '<p style="color:var(--gold-accent);font-family:\'Cinzel\', serif;">💡 AI正在分析创意...</p>';
+            const prompt = `作为一位创意顾问和创业导师，请分析以下创意想法：
+
+【创意内容】
+${fragment.content}
+
+【创意类型】
+${fragment.tags.ideaType === 'creative' ? '创作灵感' : fragment.tags.ideaType === 'plan' ? '行动计划' : fragment.tags.ideaType === 'insight' ? '深度洞察' : '突发闪念'}
+
+请从以下角度进行分析：
+1. 创意主题和核心价值
+2. 可行性评估和潜在挑战
+3. 发展方向和实现建议
+4. 相关资源和下一步行动
+
+请用中文回答，提供具体、可操作的建议。`;
+            const result = await callAI(prompt);
+            if (!result) {
+                const analysisText = `
+                    <p><strong>创意主题:</strong> ${fragment.content.substring(0, 30)}...</p>
+                    <p><strong>创意类型:</strong> ${fragment.tags.ideaType === 'creative' ? '创作灵感' : fragment.tags.ideaType === 'plan' ? '行动计划' : fragment.tags.ideaType === 'insight' ? '深度洞察' : '突发闪念'}</p>
+                    <p><strong>强度评估:</strong> ${'★'.repeat(fragment.tags.intensity || 3)}</p>
+                    <p><strong>潜在价值:</strong> 此创意具有${fragment.tags.intensity > 3 ? '高' : fragment.tags.intensity > 2 ? '中' : '一般'}优先级，建议${fragment.tags.intensity > 3 ? '立即执行' : '计划实施'}。</p>
+                `;
+                analysis.innerHTML = analysisText;
+            } else {
+                analysis.innerHTML = `<p>${result.replace(/\n/g, '<br>')}</p>`;
+            }
+        }
+
+        async function quickCapture() {
+            const content = document.getElementById('quick-input')?.value.trim();
+            if (!content) return;
+            const fragment = {
+                id: generateId(),
+                type: 'idea',
+                content: content,
+                tags: { type: 'idea', intensity: 2 },
+                connections: [],
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+                remindAt: null,
+                mediaUrls: []
+            };
+            await saveFragmentToDB(fragment);
+            fragments.push(fragment);
+            document.getElementById('quick-input').value = '';
+            renderFragments();
+            updateCounts();
+            createNeuralNodes();
+        }
+
+        function toggleVoiceInput() {
+            const btn = document.getElementById('voice-btn');
+            if (!btn) return;
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('您的浏览器不支持语音识别');
+                return;
+            }
+            if (isRecording) {
+                recognition?.stop();
+                isRecording = false;
+                btn.classList.remove('recording');
+                btn.textContent = '🎤';
+            } else {
+                recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+                recognition.lang = 'zh-CN';
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                recognition.onresult = (event) => {
+                    const result = Array.from(event.results).map(r => r[0].transcript).join('');
+                    document.getElementById('fragment-content').value = result;
+                };
+                recognition.start();
+                isRecording = true;
+                btn.classList.add('recording');
+                btn.textContent = '⏹';
+            }
+        }
+
+        function handleImageUpload(event) {
+            const files = event.target.files;
+            if (!files) return;
+            Array.from(files).forEach(async file => {
+                const storagePath = await saveFileToStorage(file, 'images');
+                uploadedFiles.push(storagePath);
+                const el = document.createElement('img');
+                el.src = storagePath.startsWith('local://') ? storagePath : storagePath;
+                el.className = 'uploaded-file';
+                el.onerror = () => { el.style.display = 'none'; };
+                document.getElementById('uploaded-files').appendChild(el);
+            });
+            event.target.value = '';
+        }
+
+        function handleFileUpload(event) {
+            const files = event.target.files;
+            if (!files) return;
+            Array.from(files).forEach(async file => {
+                const storagePath = await saveFileToStorage(file, 'files');
+                uploadedFiles.push(storagePath);
+                const el = document.createElement('div');
+                el.className = 'uploaded-file';
+                el.innerHTML = `📄 ${file.name}`;
+                document.getElementById('uploaded-files').appendChild(el);
+            });
+            event.target.value = '';
+        }
+
+        function showFragmentDetail(id) {
+            const fragment = fragments.find(f => f.id === id);
+            if (!fragment) return;
+            const modal = document.getElementById('fragment-modal');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+            title.textContent = `${getTypeIcon(fragment.type)} ${getTypeName(fragment.type)}详情`;
+            const tags = [];
+            if (fragment.tags) {
+                Object.keys(fragment.tags).forEach(key => {
+                    if (fragment.tags[key] && key !== 'type') {
+                        tags.push(`${key}: ${fragment.tags[key]}`);
+                    }
+                });
+            }
+            body.innerHTML = `
+                <p style="margin-bottom:1rem;">${fragment.content}</p>
+                <div style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1rem;">
+                    <p>创建时间: ${new Date(fragment.createdAt).toLocaleString('zh-CN')}</p>
+                    ${tags.length > 0 ? `<p>标签: ${tags.join(', ')}</p>` : ''}
+                    <p>关联碎片: ${fragment.connections?.length || 0}</p>
+                </div>
+                <div style="display:flex;gap:0.5rem;">
+                    <button class="btn" onclick="addReminder('${fragment.id}')">设置提醒</button>
+                    <button class="btn" onclick="addConnection('${fragment.id}')">添加关联</button>
+                    <button class="btn" style="background:var(--blood-red);border-color:var(--blood-red);color:white;" onclick="deleteFragment('${fragment.id}')">删除</button>
+                </div>
+            `;
+            modal.classList.add('active');
+        }
+
+        async function deleteFragment(id) {
+            await deleteFragmentFromDB(id);
+            fragments = fragments.filter(f => f.id !== id);
+            closeModal();
+            renderFragments();
+            updateCounts();
+            createNeuralNodes();
+        }
+
+        function closeModal() {
+            document.getElementById('fragment-modal').classList.remove('active');
+        }
+
+        function addReminder(id) {
+            const fragment = fragments.find(f => f.id === id);
+            if (!fragment) return;
+            fragment.remindAt = new Date(Date.now() + 86400000).toISOString();
+            saveFragmentToDB(fragment);
+            showReminder('提醒已设置', '明天这个时候将提醒你回顾此碎片');
+            closeModal();
+        }
+
+        function addConnection(sourceId) {
+            const candidates = fragments.filter(f => f.id !== sourceId && f.type !== 'dream');
+            if (candidates.length === 0) {
+                showReminder('无可用碎片', '请先记录更多碎片以建立关联');
+                return;
+            }
+            const randomId = candidates[Math.floor(Math.random() * candidates.length)].id;
+            const fragment = fragments.find(f => f.id === sourceId);
+            if (fragment && !fragment.connections.find(c => c.targetId === randomId)) {
+                fragment.connections.push({ targetId: randomId, strength: 0.5, type: 'manual' });
+                saveFragmentToDB(fragment);
+                const target = fragments.find(f => f.id === randomId);
+                if (target && !target.connections.find(c => c.targetId === sourceId)) {
+                    target.connections.push({ targetId: sourceId, strength: 0.5, type: 'manual' });
+                    saveFragmentToDB(target);
+                }
+                showReminder('关联已建立', '神经网络中新增一条连接');
+                createNeuralNodes();
+            }
+            closeModal();
+        }
+
+        let gameFragments = [];
+
+        function startNewGame() {
+            const available = fragments.filter(f => f.type !== 'task');
+            gameFragments = available.slice(0, 6).map(f => ({ ...f, used: false }));
+            const board = document.getElementById('game-board');
+            const pool = document.getElementById('fragment-pool');
+            board.innerHTML = Array.from({ length: 9 }, (_, i) => `<div class="game-slot" data-slot="${i}" ondragover="event.preventDefault();this.classList.add('drag-over');" ondragleave="this.classList.remove('drag-over');" ondrop="handleDrop(event, ${i});this.classList.remove('drag-over');">?</div>`).join('');
+            pool.innerHTML = gameFragments.map((f, i) => `<div class="draggable-fragment" draggable="true" data-index="${i}" ondragstart="handleDragStart(event, ${i});">${f.content.substring(0, 20)}...</div>`).join('');
+        }
+
+        function handleDragStart(event, index) {
+            event.dataTransfer.setData('text/plain', index.toString());
+        }
+
+        function handleDrop(event, slotIndex) {
+            const index = parseInt(event.dataTransfer.getData('text/plain'));
+            const fragment = gameFragments[index];
+            if (!fragment || fragment.used) return;
+            const slot = document.querySelector(`.game-slot[data-slot="${slotIndex}"]`);
+            if (!slot) return;
+            slot.textContent = fragment.content.substring(0, 20) + '...';
+            slot.classList.add('filled');
+            slot.dataset.fragmentId = fragment.id;
+            fragment.used = true;
+            checkGameCompletion();
+        }
+
+        function checkGameCompletion() {
+            const filledSlots = document.querySelectorAll('.game-slot.filled');
+            if (filledSlots.length >= 3) {
+                const slots = Array.from(filledSlots);
+                const fragmentIds = slots.map(s => s.dataset.fragmentId);
+                const connectedCount = fragmentIds.reduce((count, id) => {
+                    const fragment = fragments.find(f => f.id === id);
+                    return count + (fragment?.connections?.filter(c => fragmentIds.includes(c.targetId)).length || 0);
+                }, 0);
+                if (connectedCount >= 2) {
+                    slots.forEach(s => s.classList.add('correct'));
+                    showReminder('记忆连接成功', '你的碎片已成功连接，记忆链条正在重建...');
+                }
+            }
+        }
+
+        async function analyzeDreams() {
+            const dreams = fragments.filter(f => f.type === 'dream');
+            if (dreams.length === 0) {
+                showReminder('无梦境记录', '请先记录梦境以进行分析');
+                return;
+            }
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay active';
+            modal.innerHTML = `
+                <div class="modal" style="max-width:700px;">
+                    <div class="modal-header"><h3 class="modal-title">梦境分析</h3><button class="modal-close" onclick="this.parentElement.parentElement.parentElement.remove()">×</button></div>
+                    <div class="modal-body"><div style="text-align:center;padding:2rem;color:var(--gold-accent);font-family:'Cinzel', serif;">🔮 正在分析梦境...</div></div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            const dreamContents = dreams.slice(0, 3).map(d => d.content).join('\n---\n');
+            const prompt = `作为一位梦境分析师和心理学家，请分析以下梦境记录：
+
+${dreamContents}
+
+请从以下角度进行分析：
+1. 潜在的潜意识主题和情感
+2. 梦中符号和场景的象征意义
+3. 可能与现实生活的关联
+4. 对用户的建议和启示
+
+请用中文回答，语气专业但温和，避免使用过于学术化的术语。`;
+            const analysis = await callAI(prompt);
+            if (!analysis) {
+                const fallbackAnalysis = `
+                    <div class="analysis-report">
+                        <div class="report-section">
+                            <h3 class="report-title"><span>🌙</span><span>梦境分析报告</span></h3>
+                            <div class="report-content">
+                                <p><strong>梦境总数:</strong> ${dreams.length}</p>
+                                <p><strong>近期梦境:</strong> ${new Date(dreams[0]?.createdAt).toLocaleDateString('zh-CN')}</p>
+                            </div>
+                        </div>
+                        <div class="report-section">
+                            <h3 class="report-title"><span>🔮</span><span>象征解读</span></h3>
+                            <div class="report-content">
+                                <p>根据你记录的梦境，系统检测到以下潜在主题:</p>
+                                <ul style="margin-left:1.5rem;margin-top:0.5rem;">
+                                    <li>重复出现的场景可能反映潜意识关注</li>
+                                    <li>飞翔或坠落的梦境通常与压力相关</li>
+                                    <li>梦中人物可能代表现实中的关系</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                modal.querySelector('.modal-body').innerHTML = fallbackAnalysis;
+            } else {
+                modal.querySelector('.modal-body').innerHTML = `
+                    <div class="analysis-report">
+                        <div class="report-section">
+                            <h3 class="report-title"><span>🔮</span><span>AI梦境分析</span></h3>
+                            <div class="report-content">${analysis.replace(/\n/g, '<br>')}</div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        async function generateInsight() {
+            const statsContent = document.getElementById('stats-content');
+            const patternsContent = document.getElementById('patterns-content');
+            const themesContent = document.getElementById('themes-content');
+            const suggestionsContent = document.getElementById('suggestions-content');
+            const stats = {
+                total: fragments.length,
+                events: fragments.filter(f => f.type === 'event').length,
+                ideas: fragments.filter(f => f.type === 'idea').length,
+                dreams: fragments.filter(f => f.type === 'dream').length,
+                tasks: fragments.filter(f => f.type === 'task').length
+            };
+            statsContent.innerHTML = `
+                <p>你已记录 <strong>${stats.total}</strong> 个灵魂碎片</p>
+                <p>事件: ${stats.events} | 创意: ${stats.ideas} | 梦境: ${stats.dreams} | 待办: ${stats.tasks}</p>
+                <p>神经网络节点: ${neuralNodes.length} | 关联连接: ${fragments.reduce((sum, f) => sum + (f.connections?.length || 0), 0)}</p>
+            `;
+            if (fragments.length === 0) {
+                patternsContent.innerHTML = '<p>暂无足够数据进行深度分析，请先记录一些碎片。</p>';
+                themesContent.innerHTML = '<p><strong>核心主题发现:</strong></p><p style="margin-top:0.5rem;">尚未发现明显主题</p>';
+                suggestionsContent.innerHTML = '<li class="suggestion-item">开始记录你的第一个灵魂碎片吧！</li>';
+                return;
+            }
+            patternsContent.innerHTML = '<p style="color:var(--gold-accent);font-family:\'Cinzel\', serif;">✨ AI正在分析你的模式...</p>';
+            themesContent.innerHTML = '<p style="color:var(--gold-accent);font-family:\'Cinzel\', serif;">🔍 AI正在识别核心主题...</p>';
+            suggestionsContent.innerHTML = '<li class="suggestion-item" style="color:var(--gold-accent);">AI正在生成个性化建议...</li>';
+            const recentFragments = fragments.slice(0, 5).map((f, i) => `${i + 1}. [${f.type}] ${f.content.substring(0, 80)}`).join('\n');
+            const prompt = `作为一位人生教练和自我认知专家，请分析以下个人记录数据：
+
+【统计数据】
+- 总碎片数: ${stats.total}
+- 事件记录: ${stats.events}
+- 创意想法: ${stats.ideas}
+- 梦境记录: ${stats.dreams}
+- 待办事项: ${stats.tasks}
+
+【最近记录】
+${recentFragments}
+
+请从以下角度进行分析：
+1. 模式识别：用户的记录习惯、活跃时段、内容偏好
+2. 核心主题：反复出现的主题、关注点和兴趣领域
+3. 情绪状态：整体情绪倾向和心理状态
+4. 个性化建议：针对用户特点的可执行建议
+
+请用中文回答，语气温暖而专业，提供具体的洞察和行动建议。`;
+            const analysis = await callAI(prompt);
+            if (!analysis) {
+                patternsContent.innerHTML = `
+                    <p>根据你的记录模式分析:</p>
+                    <ul style="margin-left:1.5rem;margin-top:0.5rem;">
+                        <li><strong>活跃时段:</strong> 你倾向于在白天记录更多碎片</li>
+                        <li><strong>内容偏好:</strong> ${stats.ideas > stats.events ? '创意灵感' : '生活事件'}占据主导</li>
+                        <li><strong>情绪分布:</strong> 整体保持平静积极的心态</li>
+                    </ul>
+                `;
+                themesContent.innerHTML = `
+                    <p><strong>核心主题发现:</strong></p>
+                    <p style="margin-top:0.5rem;color:var(--gold-light);">${fragments.length > 0 ? fragments[0].content.substring(0, 50) + '...' : '尚未发现明显主题'}</p>
+                    <p style="margin-top:0.5rem;">持续记录将揭示更深层的思维模式</p>
+                `;
+                const suggestions = [
+                    '定期回顾你的灵魂碎片，发现隐藏的关联',
+                    '尝试将梦境与现实事件建立连接',
+                    '标记重要的创意碎片，以便后续跟进',
+                    '利用记忆重组游戏强化记忆链条',
+                    '设置提醒确保不会遗忘重要事项'
+                ];
+                suggestionsContent.innerHTML = suggestions.map(s => `<li class="suggestion-item">${s}</li>`).join('');
+            } else {
+                const sections = analysis.split(/\n\n/);
+                patternsContent.innerHTML = `<p>${sections[0] || analysis}</p>`;
+                themesContent.innerHTML = `<p><strong>核心主题发现:</strong></p><p style="margin-top:0.5rem;color:var(--gold-light);">${sections[1] || 'AI分析中...'}</p>`;
+                const suggestionList = sections.slice(2).filter(s => s.trim()).map(s => `<li class="suggestion-item">${s.trim()}</li>`).join('');
+                suggestionsContent.innerHTML = suggestionList || '<li class="suggestion-item">AI正在生成建议...</li>';
+            }
+        }
+
+        function showReminder(title, content) {
+            const toast = document.getElementById('reminder-toast');
+            const titleEl = toast.querySelector('.reminder-title');
+            const contentEl = document.getElementById('reminder-content');
+            titleEl.textContent = title;
+            contentEl.textContent = content;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.classList.add('hide');
+                setTimeout(() => { toast.classList.remove('hide'); toast.style.display = 'none'; }, 500);
+            }, 5000);
+        }
+
+        function hideReminder() {
+            const toast = document.getElementById('reminder-toast');
+            toast.classList.add('hide');
+            setTimeout(() => { toast.classList.remove('hide'); toast.style.display = 'none'; }, 500);
+        }
+
+        async function init() {
+            await initDB();
+            await loadFragments();
+            initNeuralCanvas();
+            initBackgroundCanvas();
+            createParticles();
+            createNeuralNodes();
+            drawNeuralNetwork();
+            drawBackground();
+            renderFragments();
+            updateCounts();
+            updateStorageDisplay();
+            if (fragments.length === 0) {
+                const welcomeFragment = {
+                    id: generateId(),
+                    type: 'idea',
+                    content: '欢迎来到灵魂碎片！这是一个记录、分析和重组你记忆碎片的神秘空间。开始记录你的第一个碎片，让灵魂的星图逐渐绽放光芒...',
+                    tags: { type: 'idea', intensity: 5 },
+                    connections: [],
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString(),
+                    remindAt: null,
+                    mediaUrls: []
+                };
+                await saveFragmentToDB(welcomeFragment);
+                fragments.push(welcomeFragment);
+                renderFragments();
+                updateCounts();
+                createNeuralNodes();
+            }
+            setInterval(checkReminders, 60000);
+            if (Math.random() < 0.3) {
+                setTimeout(() => {
+                    const randomFragment = fragments[Math.floor(Math.random() * fragments.length)];
+                    if (randomFragment) {
+                        showReminder('记忆闪回', randomFragment.content.substring(0, 30) + '...');
+                    }
+                }, 3000);
+            }
+        }
+
+        function checkReminders() {
+            const now = new Date();
+            fragments.forEach(fragment => {
+                if (fragment.remindAt && new Date(fragment.remindAt) <= now) {
+                    showReminder('记忆提醒', fragment.content.substring(0, 30) + '...');
+                    fragment.remindAt = null;
+                    saveFragmentToDB(fragment);
+                }
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            initBackgroundCanvas();
+            initNeuralCanvas();
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            init();
+        });
+    </script>
+</body>
+</html>
